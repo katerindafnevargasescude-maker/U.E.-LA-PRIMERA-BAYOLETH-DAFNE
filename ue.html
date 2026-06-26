@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unidad Educativa La Primera</title>
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #1b5e20;
+            --primary-light: #4c8c4a;
+            --primary-dark: #003300;
+            --secondary: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --bg-light: #f4f9f4;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        body {
+            color: var(--text-dark);
+            background-color: var(--bg-light);
+            overflow-x: hidden;
+        }
+
+        /* --- PANTALLA DE BIENVENIDA --- */
+        #welcome-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100vh;
+            background: linear-gradient(rgba(27, 94, 32, 0.85), rgba(0, 51, 0, 0.9)), 
+                        url('https://images.unsplash.com/photo-1523050854058-8df90110c9f1?auto=format&fit=crop&w=1920&q=80') no-repeat center center/cover;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: var(--secondary);
+            z-index: 9999;
+            padding: 20px;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        #welcome-screen.hide {
+            transform: translateY(-100%);
+        }
+
+        .welcome-content {
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: fadeIn 1.2s ease;
+        }
+
+        .welcome-logo {
+            width: 180px;
+            height: auto;
+            margin-bottom: 25px;
+            filter: drop-shadow(0px 4px 8px rgba(0,0,0,0.3));
+        }
+
+        .welcome-content h1 {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .welcome-content p {
+            font-size: 1.2rem;
+            margin-bottom: 40px;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+
+        .btn-enter {
+            padding: 15px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary);
+            background-color: var(--secondary);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            transition: var(--transition);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-enter:hover {
+            transform: scale(1.05);
+            background-color: var(--bg-light);
+            box-shadow: 0 6px 20px rgba(255,255,255,0.3);
+        }
+
+        /* --- CONTENIDO PRINCIPAL --- */
+        #main-content {
+            opacity: 0;
+            display: none;
+            transition: opacity 0.5s ease;
+            padding-top: 80px;
+        }
+
+        #main-content.show {
+            display: block;
+            opacity: 1;
+        }
+
+        /* --- MENÚ DE NAVEGACIÓN --- */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--secondary);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            z-index: 1000;
+            transition: var(--transition);
+        }
+
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 10px 20px;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--primary);
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo img {
+            height: 55px;
+            width: auto;
+        }
+
+        .nav-menu {
+            display: flex;
+            list-style: none;
+            gap: 20px;
+        }
+
+        .nav-item a {
+            color: var(--text-dark);
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: var(--transition);
+        }
+
+        .nav-item a:hover, .nav-item a.active {
+            color: var(--secondary);
+            background-color: var(--primary);
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary);
+        }
+
+        /* --- SECCIONES GENERALES --- */
+        section {
+            padding: 60px 20px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2.5rem;
+            color: var(--primary-dark);
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .section-title::after {
+            content: '';
+            display: block;
+            width: 80px;
+            height: 4px;
+            background-color: var(--primary);
+            margin: 10px auto 0;
+            border-radius: 2px;
+        }
+
+        /* --- SECCIÓN COLEGIO --- */
+        .colegio-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .colegio-text {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .colegio-block {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--primary);
+        }
+
+        .colegio-block h3 {
+            color: var(--primary);
+            margin-bottom: 12px;
+            font-size: 1.4rem;
+        }
+
+        .colegio-img img {
+            width: 100%;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* --- SECCIÓN ACTIVIDADES --- */
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .card {
+            background: var(--secondary);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .card-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .card-date {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* --- PANEL INFORMATIVO --- */
+        .panel-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 25px;
+        }
+
+        .comunicado-card {
+            background: #fff;
+            border-top: 5px solid var(--primary-light);
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .comunicado-header .date {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .comunicado-header h4 {
+            color: var(--primary-dark);
+            font-size: 1.15rem;
+            margin-bottom: 12px;
+        }
+
+        .comunicado-body {
+            font-size: 0.9rem;
+            color: var(--text-dark);
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .firma-director {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-top: 1px solid #eee;
+            padding-top: 15px;
+        }
+
+        .firma-img {
+            width: 50px;
+            height: 50px;
+            object-fit: contain;
+            opacity: 0.8;
+        }
+
+        .firma-text {
+            font-size: 0.75rem;
+            color: var(--text-light);
+        }
+
+        .firma-text strong {
+            color: var(--text-dark);
+            display: block;
+        }
+
+        /* --- FORMULARIOS --- */
+        .forms-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .form-box {
+            background: var(--secondary);
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-box h3 {
+            color: var(--primary);
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            border-bottom: 2px solid var(--bg-light);
+            padding-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-bottom: 5px;
+            color: var(--text-dark);
+        }
+
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: var(--transition);
+            background-color: var(--bg-light);
+        }
+
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background-color: var(--secondary);
+            box-shadow: 0 0 5px rgba(27, 94, 32, 0.2);
+        }
+
+        .btn-submit {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary);
+            color: var(--secondary);
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .btn-submit:hover {
+            background-color: var(--primary-dark);
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        footer {
+            background-color: var(--primary-dark);
+            color: var(--secondary);
+            padding: 50px 20px 20px;
+            margin-top: 60px;
+        }
+
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            padding-bottom: 30px;
+        }
+
+        .footer-info h3, .footer-social h3 {
+            font-size: 1.3rem;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .footer-info h3::after, .footer-social h3::after {
+            content: '';
+            display: block;
+            width: 50px;
+            height: 3px;
+            background-color: var(--primary-light);
+            margin-top: 8px;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.95rem;
+            opacity: 0.85;
+        }
+
+        .footer-links i {
+            color: var(--primary-light);
+            font-size: 1.1rem;
+        }
+
+        .social-icons {
+            display: flex;
+            gap: 15px;
+        }
+
+        .social-icons a {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 45px;
+            height: 45px;
+            background-color: rgba(255,255,255,0.1);
+            color: var(--secondary);
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 1.2rem;
+            transition: var(--transition);
+        }
+
+        .social-icons a:hover {
+            background-color: var(--primary-light);
+            transform: translateY(-3px);
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 20px;
+            font-size: 0.85rem;
+            opacity: 0.7;
+        }
+
+        /* --- ANIMACIONES --- */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- RESPONSIVO --- */
+        @media (max-width: 992px) {
+            .colegio-container {
+                grid-template-columns: 1fr;
+            }
+            .welcome-content h1 {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-menu {
+                position: fixed;
+                top: 75px;
+                left: -100%;
+                width: 100%;
+                height: calc(100vh - 75px);
+                background-color: var(--secondary);
+                flex-direction: column;
+                align-items: center;
+                padding: 40px 0;
+                transition: var(--transition);
+                box-shadow: 0 5px 10px rgba(0,0,0,0.1);
+            }
+
+            .nav-menu.active {
+                left: 0;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .section-title {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Pantalla de Bienvenida -->
+    <div id="welcome-screen">
+        <div class="welcome-content">
+            <img src="1.PNG" alt="Logo de la Unidad Educativa La Primera" class="welcome-logo">
+            <h1>Bienvenidos a la Unidad Educativa La Primera</h1>
+            <p>Formando líderes con valores, excelencia académica e innovación para construir el futuro del mañana.</p>
+            <button class="btn-enter" onclick="enterSite()">Ingresar</button>
+        </div>
+    </div>
+
+    <!-- Contenido Principal de la Página -->
+    <div id="main-content">
+        
+        <!-- Menú de Navegación Fijo -->
+        <header>
+            <nav class="navbar">
+                <a href="#" class="logo">
+                    <img src="1.PNG" alt="Logo La Primera">
+                    <span>La Primera</span>
+                </a>
+                <div class="menu-toggle" onclick="toggleMenu()">
+                    <i class="fa-solid fa-bars" id="menu-icon"></i>
+                </div>
+                <ul class="nav-menu" id="nav-menu">
+                    <li class="nav-item"><a href="#colegio" class="active" onclick="closeMenu()">Colegio</a></li>
+                    <li class="nav-item"><a href="#actividades" onclick="closeMenu()">Actividades</a></li>
+                    <li class="nav-item"><a href="#informativo" onclick="closeMenu()">Panel Informativo</a></li>
+                    <li class="nav-item"><a href="#formularios" onclick="closeMenu()">Trámites y Consultas</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <!-- Sección Colegio -->
+        <section id="colegio">
+            <h2 class="section-title">Nuestra Institución</h2>
+            <div class="colegio-container">
+                <div class="colegio-text">
+                    <div class="colegio-block">
+                        <h3><i class="fa-solid fa-bullseye"></i> Misión</h3>
+                        <p>Brindar una educación integral y de calidad que potencie las habilidades críticas, científicas y humanas de nuestros estudiantes, fundamentada en valores sólidos y compromiso social.</p>
+                    </div>
+                    <div class="colegio-block">
+                        <h3><i class="fa-solid fa-eye"></i> Visión</h3>
+                        <p>Ser reconocidos como una unidad educativa referente en innovación pedagógica y tecnológica, formando ciudadanos íntegros capaces de responder con éxito a los desafíos globales.</p>
+                    </div>
+                </div>
+                <div class="colegio-img">
+                    <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?auto=format&fit=crop&w=800&q=80" alt="Instalaciones del Colegio">
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Actividades -->
+        <section id="actividades">
+            <h2 class="section-title">Actividades Institucionales</h2>
+            <div class="grid-container">
+                <!-- Académicas -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1427504494785-3a9ca7044f45?auto=format&fit=crop&w=600&q=80" alt="Actividades Académicas" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">12 de Octubre, 2026</span>
+                        <h3 class="card-title">Olimpíadas de Conocimiento</h3>
+                        <p class="card-desc">Evaluaciones y retos científicos de alto nivel donde los estudiantes demuestran sus destrezas intelectuales básicas y avanzadas.</p>
+                    </div>
+                </div>
+                <!-- Deportivas -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=600&q=80" alt="Actividades Deportivas" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">24 de Septiembre, 2026</span>
+                        <h3 class="card-title">Campeonato Deportivo Interno</h3>
+                        <p class="card-desc">Torneos dinámicos de fútbol, básquetbol y atletismo enfocados en el trabajo cooperativo y el cuidado de la salud física.</p>
+                    </div>
+                </div>
+                <!-- Culturales -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1460661419201-fd4cecdf8a8b?auto=format&fit=crop&w=600&q=80" alt="Actividades Culturales" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">05 de Septiembre, 2026</span>
+                        <h3 class="card-title">Encuentro de Teatro y Artes</h3>
+                        <p class="card-desc">Espacio de expresión libre donde la música, las danzas tradicionales y la actuación escénica toman el protagonismo.</p>
+                    </div>
+                </div>
+                <!-- Festivas -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80" alt="Actividades Festivas" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">21 de Septiembre, 2026</span>
+                        <h3 class="card-title">Día del Estudiante y la Primavera</h3>
+                        <p class="card-desc">Celebración comunitaria llena de música, dinámicas recreativas y confraternidad compartida en todo el plantel.</p>
+                    </div>
+                </div>
+                <!-- Ferias Educativas -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1564981797816-1043664bf78d?auto=format&fit=crop&w=600&q=80" alt="Ferias Educativas" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">14 de Noviembre, 2026</span>
+                        <h3 class="card-title">Feria Multidisciplinaria de Ciencias</h3>
+                        <p class="card-desc">Exposición pública de proyectos innovadores, experimentos químicos avanzados y propuestas de desarrollo social.</p>
+                    </div>
+                </div>
+                <!-- Concursos Estudiantiles -->
+                <div class="card">
+                    <img src="https://images.unsplash.com/photo-1456513080510-7bf3a84b82f8?auto=format&fit=crop&w=600&q=80" alt="Concursos" class="card-img">
+                    <div class="card-content">
+                        <span class="card-date">30 de Octubre, 2026</span>
+                        <h3 class="card-title">Concurso de Oratoria y Debate</h3>
+                        <p class="card-desc">Certamen institucional de fomento de la argumentación lógica, la elocuencia y el pensamiento crítico.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Panel Informativo -->
+        <section id="informativo">
+            <h2 class="section-title">Panel Informativo Oficial</h2>
+            <div class="panel-container">
+                <!-- Comunicado 1 -->
+                <div class="comunicado-card">
+                    <div class="comunicado-header">
+                        <span class="date"><i class="fa-regular fa-calendar"></i> 26 de Junio, 2026</span>
+                        <h4>Convocatoria a Inscripciones 2027</h4>
+                    </div>
+                    <p class="comunicado-body">Se comunica a la comunidad educativa el inicio del cronograma oficial para postulaciones del siguiente año. Los requisitos específicos están disponibles en secretaría general de forma presencial.</p>
+                    <div class="firma-director">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/License_icon-signature.svg" alt="Firma Director" class="firma-img">
+                        <div class="firma-text">
+                            <strong>Lic. Alejandro Valda</strong>
+                            <span>Director General</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Comunicado 2 -->
+                <div class="comunicado-card">
+                    <div class="comunicado-header">
+                        <span class="date"><i class="fa-regular fa-calendar"></i> 18 de Junio, 2026</span>
+                        <h4>Comunicado: Entrega de Informes Trimestrales</h4>
+                    </div>
+                    <p class="comunicado-body">Estimados padres de familia, las libretas virtuales correspondientes a las evaluaciones periódicas se liberarán oficialmente en el sistema para control a partir de las 14:00 horas del lunes.</p>
+                    <div class="firma-director">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/License_icon-signature.svg" alt="Firma Director" class="firma-img">
+                        <div class="firma-text">
+                            <strong>Lic. Alejandro Valda</strong>
+                            <span>Director General</span>
+                        </div>
+                    </div>
+                </div>
+                <!-- Comunicado 3 -->
+                <div class="comunicado-card">
+                    <div class="comunicado-header">
+                        <span class="date"><i class="fa-regular fa-calendar"></i> 10 de Junio, 2026</span>
+                        <h4>Aviso Importante: Mantenimiento del Sistema</h4>
+                    </div>
+                    <p class="comunicado-body">Por labores técnicas de optimización en servidores centrales, la plataforma de consultas escolares sufrirá interrupciones breves programadas durante el fin de semana.</p>
+                    <div class="firma-director">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/f/f8/License_icon-signature.svg" alt="Firma Director" class="firma-img">
+                        <div class="firma-text">
+                            <strong>Lic. Alejandro Valda</strong>
+                            <span>Director General</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Formularios -->
+        <section id="formularios">
+            <h2 class="section-title">Consultas y Gestiones Administrativas</h2>
+            <div class="forms-container">
+                
+                <!-- Consulta de Notas -->
+                <div class="form-box">
+                    <h3><i class="fa-solid fa-graduation-cap"></i> Consulta de Notas</h3>
+                    <form onsubmit="handleForm(event, 'Consulta de Notas')">
+                        <div class="form-group">
+                            <label>Nombre del Estudiante</label>
+                            <input type="text" required placeholder="Ej. Carlos Mendoza">
+                        </div>
+                        <div class="form-group">
+                            <label>Nombre del Tutor</label>
+                            <input type="text" required placeholder="Ej. Ana Mendoza">
+                        </div>
+                        <div class="form-group">
+                            <label>Curso</label>
+                            <input type="text" required placeholder="Ej. 6to de Secundaria">
+                        </div>
+                        <div class="form-group">
+                            <label>Materia</label>
+                            <select required>
+                                <option value="">Seleccione una opción</option>
+                                <option value="Química">Química</option>
+                                <option value="Física">Física</option>
+                                <option value="Matemáticas">Matemáticas</option>
+                                <option value="Lenguaje">Lenguaje</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn-submit">Consultar</button>
+                    </form>
+                </div>
+
+                <!-- Búsqueda de Estudiante -->
+                <div class="form-box">
+                    <h3><i class="fa-solid fa-user-graduate"></i> Buscar Estudiante</h3>
+                    <form onsubmit="handleForm(event, 'Búsqueda de Estudiante')">
+                        <div class="form-group">
+                            <label>Nombre del Estudiante</label>
+                            <input type="text" required placeholder="Nombre o apellido a buscar...">
+                        </div>
+                        <button type="submit" class="btn-submit">Buscar</button>
+                    </form>
+                </div>
+
+                <!-- Búsqueda de Tutor -->
+                <div class="form-box">
+                    <h3><i class="fa-solid fa-user-friends"></i> Buscar Tutor</h3>
+                    <form onsubmit="handleForm(event, 'Búsqueda de Tutor')">
+                        <div class="form-group">
+                            <label>Nombre del Tutor</label>
+                            <input type="text" required placeholder="Nombre o apellido del apoderado...">
+                        </div>
+                        <button type="submit" class="btn-submit">Buscar</button>
+                    </form>
+                </div>
+
+                <!-- Consulta por Materia -->
+                <div class="form-box">
+                    <h3><i class="fa-solid fa-envelope-open-text"></i> Consulta por Materia</h3>
+                    <form onsubmit="handleForm(event, 'Consulta por Materia')">
+                        <div class="form-group">
+                            <label>Selección de Materia</label>
+                            <select required>
+                                <option value="">Seleccione la materia</option>
+                                <option value="Química">Química</option>
+                                <option value="Antropología">Antropología</option>
+                                <option value="Ciencias Sociales">Ciencias Sociales</option>
+                                <option value="Artes Plásticas">Artes Plásticas</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Pregunta del Padre o Tutor</label>
+                            <textarea rows="4" required placeholder="Escriba su consulta detallada aquí..."></textarea>
+                        </div>
+                        <button type="submit" class="btn-submit">Enviar Consulta</button>
+                    </form>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Pie de Página -->
+        <footer>
+            <div class="footer-container">
+                <div class="footer-info">
+                    <h3>Contacto Oficial</h3>
+                    <ul class="footer-links">
+                        <li><i class="fa-solid fa-location-dot"></i> Av. Principal Educativa Nro. 100, El Alto, Bolivia</li>
+                        <li><i class="fa-solid fa-phone"></i> +591 2 2840000</li>
+                        <li><i class="fa-solid fa-envelope"></i> contacto@ue-laprimera.edu.bo</li>
+                    </ul>
+                </div>
+                <div class="footer-social">
+                    <h3>Redes Sociales</h3>
+                    <div class="social-icons">
+                        <a href="#"><i class="fa-brands fa-facebook-f"></i></a>
+                        <a href="#"><i class="fa-brands fa-youtube"></i></a>
+                        <a href="#"><i class="fa-brands fa-instagram"></i></a>
+                        <a href="#"><i class="fa-solid fa-globe"></i></a>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2026 Unidad Educativa La Primera. Todos los derechos reservados. Diseñado para la excelencia institucional.</p>
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Funcional -->
+    <script>
+        // Función para cambiar de la pantalla de bienvenida a la página principal
+        function enterSite() {
+            const welcome = document.getElementById('welcome-screen');
+            const main = document.getElementById('main-content');
+            
+            welcome.classList.add('hide');
+            main.classList.add('show');
+            
+            // Permitir scroll en la página principal tras ingresar
+            document.body.style.overflowY = 'auto';
+            
+            // Forzar el ajuste inicial del menú activo
+            updateActiveMenu();
+        }
+
+        // Bloquear scroll vertical mientras se está en la pantalla de bienvenida
+        document.body.style.overflowY = 'hidden';
+
+        // Gestión del menú responsive
+        function toggleMenu() {
+            const menu = document.getElementById('nav-menu');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.toggle('active');
+            
+            if(menu.classList.contains('active')) {
+                icon.classList.remove('fa-bars');
+                icon.classList.add('fa-xmark');
+            } else {
+                icon.classList.remove('fa-xmark');
+                icon.classList.add('fa-bars');
+            }
+        }
+
+        // Cierra el menú al hacer clic en un elemento (móviles)
+        function closeMenu() {
+            const menu = document.getElementById('nav-menu');
+            const icon = document.getElementById('menu-icon');
+            menu.classList.remove('active');
+            icon.classList.remove('fa-xmark');
+            icon.classList.add('fa-bars');
+        }
+
+        // Simulación controlada de envíos de formularios institucionales
+        function handleForm(event, formName) {
+            event.preventDefault();
+            alert(`Acción procesada con éxito: El formulario de "${formName}" ha sido enviado correctamente a los servidores institucionales.`);
+            event.target.reset();
+        }
+
+        // Marcado dinámico del menú basado en la sección visible en el scroll
+        const sections = document.querySelectorAll('section');
+        const navLinks = document.querySelectorAll('.nav-item a');
+
+        function updateActiveMenu() {
+            let currentSectionId = '';
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop;
+                if (pageYOffset >= (sectionTop - 120)) {
+                    currentSectionId = section.getAttribute('id');
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href').includes(currentSectionId)) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        window.addEventListener('scroll', updateActiveMenu);
+    </script>
+</body>
+</html>
